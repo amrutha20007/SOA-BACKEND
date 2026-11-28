@@ -1,6 +1,6 @@
 # ===================================================================
 # BIBLIOTECH CIRCULATION PLATFORM - ONE-CLICK LAUNCH SCRIPT (POWERSHELL)
-# Course: 24SDCS03A - SOA Programming & Microservices (Project PS021)
+# Course: 24SDCS03R - SOA Programming & Microservices (Project PS021)
 # ===================================================================
 
 $ErrorActionPreference = "Stop"
@@ -9,7 +9,7 @@ $root = $PSScriptRoot
 Write-Host ""
 Write-Host "==================================================================" -ForegroundColor Cyan
 Write-Host "  BIBLIOTECH CIRCULATION SYSTEMS - MICROSERVICES PLATFORM LAUNCHER " -ForegroundColor Yellow
-Write-Host "  Course: 24SDCS03A | Project PS021 | KL University CSE            " -ForegroundColor White
+Write-Host "  Course: 24SDCS03R | Project PS021 | KL University CSE            " -ForegroundColor White
 Write-Host "==================================================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -86,9 +86,7 @@ Write-Host "  * Rental Service:      http://localhost:8083" -ForegroundColor Whi
 Write-Host "  * Fine Service:        http://localhost:8084" -ForegroundColor White
 Write-Host "------------------------------------------------------------------" -ForegroundColor Cyan
 Write-Host "  DEMO TEST ACCOUNTS:                                             " -ForegroundColor White
-Write-Host "  - Student 1: 2400030841 / pass123 (Amrutha DCS)  " -ForegroundColor Gray
-Write-Host "  - Student 2: 2400033191 / pass123 (Malisetty Naga Sai Nikitha) " -ForegroundColor Gray
-Write-Host "  - Student 3: 2400033157 / pass123 (Karri Venkata Lakshmi Khyati)" -ForegroundColor Gray
+Write-Host "  - Student 1: 2400030841 / pass123 (D.C.S. Amrutha)  " -ForegroundColor Gray
 Write-Host "  - Librarian: librarian  / lib123                                " -ForegroundColor Gray
 Write-Host "  - Admin:     admin      / admin123                              " -ForegroundColor Gray
 Write-Host "------------------------------------------------------------------" -ForegroundColor Cyan

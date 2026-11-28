@@ -1,17 +1,17 @@
 # Enterprise Academic Resource & Circulation Management Platform
 ### Client: Bibliotech Circulation Systems
-**Course**: 24SDCS03A - SOA Programming & Microservices | **Project Code**: PS021  
+**Course**: 24SDCS03R - SOA Programming & Microservices | **Project Code**: PS021  
 **Institution**: Koneru Lakshmaiah Education Foundation (KL University), Department of CSE
 
 ---
 
 ## 👥 Project Team & Contributors
 
-| Member Name | Student ID | Email | Primary Responsibilities |
-|:---|:---|:---|:---|
-| **Amrutha DCS** | `2400030841` | 2400030841@kluniversity.in | — |
-| **Malisetty Naga Sai Nikitha** | `2400033191` | 2400033191@kluniversity.in | Book Service Catalog Management, Inventory Counter Logic, OpenFeign Inter-Service Restocking |
-| **Karri Venkata Lakshmi Khyati** | `2400033157` | 2400033157@kluniversity.in | Rental Service Circulation Rules, Duplicate Borrow Prevention, Fine Service Automated Penalty Math |
+| Member Name | Student ID |
+|:---|:---|
+| **D.C.S. Amrutha** | `2400030841` |
+| **A. Pranathi** | — |
+| **A. Priyanka** | — |
 
 ---
 
@@ -74,9 +74,7 @@
 
 | Role | Username | Password | Full Name / Identity | Features Accessible |
 |:---|:---|:---|:---|:---|
-| **STUDENT** | `2400030841` | `pass123` | Amrutha DCS | Catalog, Borrow Book, My Loans, Return Book, Pay Fines |
-| **STUDENT** | `2400033191` | `pass123` | Malisetty Naga Sai Nikitha | Catalog, Borrow Book, My Loans, Return Book, Pay Fines |
-| **STUDENT** | `2400033157` | `pass123` | Karri Venkata Lakshmi Khyati | Catalog, Borrow Book, My Loans, Return Book, Pay Fines |
+| **STUDENT** | `2400030841` | `pass123` | D.C.S. Amrutha | Catalog, Borrow Book, My Loans, Return Book, Pay Fines |
 | **LIBRARIAN** | `librarian` | `lib123` | Chief Librarian | Add Books, Master Circulation Records, Overdue Books Audit |
 | **ADMIN** | `admin` | `admin123` | Platform Administrator | Add Books, Delete Books, Master Fines Ledger, Full Privileges |
 
@@ -245,8 +243,8 @@ Follow this quick walkthrough to demonstrate all required features:
 2. **Open Web Frontend**:
    - Open `frontend/index.html`. Notice the live green indicators for Gateway (:8080) and Eureka (:8761).
 
-3. **Login as Student (Amrutha DCS)**:
-   - Click **Quick Demo Login** -> Select **Amrutha DCS (2400030841)**.
+3. **Login as Student (D.C.S. Amrutha)**:
+   - Click **Quick Demo Login** -> Select **D.C.S. Amrutha (2400030841)**.
 
 4. **Borrow a Book**:
    - Find *"Building Microservices"* in the catalog.

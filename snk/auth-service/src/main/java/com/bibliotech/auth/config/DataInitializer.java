@@ -47,37 +47,17 @@ public class DataInitializer implements CommandLineRunner {
                     Role.LIBRARIAN
             ));
 
-            // 3. Student: Amrutha DCS
+            // 3. Student: D.C.S. Amrutha
             userRepository.save(new User(
                     "2400030841",
                     passwordEncoder.encode("pass123"),
-                    "Amrutha DCS",
+                    "D.C.S. Amrutha",
                     "2400030841@kluniversity.in",
                     "2400030841",
                     Role.STUDENT
             ));
 
-            // 4. Team Member: Malisetty Naga Sai Nikitha
-            userRepository.save(new User(
-                    "2400033191",
-                    passwordEncoder.encode("pass123"),
-                    "Malisetty Naga Sai Nikitha",
-                    "2400033191@kluniversity.in",
-                    "2400033191",
-                    Role.STUDENT
-            ));
-
-            // 5. Team Member: Karri Venkata Lakshmi Khyati
-            userRepository.save(new User(
-                    "2400033157",
-                    passwordEncoder.encode("pass123"),
-                    "Karri Venkata Lakshmi Khyati",
-                    "2400033157@kluniversity.in",
-                    "2400033157",
-                    Role.STUDENT
-            ));
-
-            // 6. Generic Student for quick testing
+            // 4. Generic Student for quick testing
             userRepository.save(new User(
                     "student",
                     passwordEncoder.encode("student123"),
@@ -87,7 +67,7 @@ public class DataInitializer implements CommandLineRunner {
                     Role.STUDENT
             ));
 
-            logger.info("Successfully seeded 6 default users across ADMIN, LIBRARIAN, and STUDENT roles.");
+            logger.info("Successfully seeded 4 default users across ADMIN, LIBRARIAN, and STUDENT roles.");
         }
     }
 }
