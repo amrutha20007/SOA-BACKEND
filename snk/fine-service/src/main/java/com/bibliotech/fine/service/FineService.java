@@ -97,10 +97,10 @@ public class FineService {
     @Transactional
     public FineResponse payFine(Long id, String currentUsername, boolean staff) {
         Fine fine = fineRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Fine not found with ID: " + id));
+                .orElseThrow(() -> new com.bibliotech.fine.exception.ResourceNotFoundException("Fine not found with ID: " + id));
 
         if (!staff && (currentUsername == null || !currentUsername.equals(fine.getStudentUsername()))) {
-            throw new IllegalStateException("You can only pay your own fines");
+            throw new com.bibliotech.fine.exception.ForbiddenOperationException("You can only pay your own fines");
         }
 
         if (fine.getStatus() == FineStatus.PAID) {

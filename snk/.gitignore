@@ -1,0 +1,5 @@
+
+# local secrets - never commit
+secrets.properties
+target/
+.metadata/

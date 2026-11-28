@@ -26,7 +26,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final SecretKey key;
 
     public JwtAuthenticationFilter(
-            @Value("${bibliotech.jwt.secret:BibliotechSecretKeyForJwtAuthenticationVeryLongSecureKey2026!}") String secret) {
+            @Value("${bibliotech.jwt.secret}") String secret) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -87,8 +87,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     );
                 }
 
-            } catch (Exception e) {
+            } catch (io.jsonwebtoken.ExpiredJwtException e) {
                 SecurityContextHolder.clearContext();
+                request.setAttribute("jwtError", "Token has expired");
+            } catch (Exception ex) {
+                SecurityContextHolder.clearContext();
+                request.setAttribute("jwtError", "Token is invalid");
             }
         }
 

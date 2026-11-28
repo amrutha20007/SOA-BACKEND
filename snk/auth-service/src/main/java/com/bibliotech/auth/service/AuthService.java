@@ -1,5 +1,8 @@
 package com.bibliotech.auth.service;
 
+import com.bibliotech.auth.exception.ConflictException;
+import com.bibliotech.auth.exception.InvalidCredentialsException;
+import com.bibliotech.auth.exception.ResourceNotFoundException;
 import com.bibliotech.auth.dto.AuthResponse;
 import com.bibliotech.auth.dto.LoginRequest;
 import com.bibliotech.auth.dto.RegisterRequest;
@@ -28,17 +31,18 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
-            throw new IllegalArgumentException("Username is already taken: " + request.getUsername());
+            throw new ConflictException("Username is already taken: " + request.getUsername());
         }
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email is already registered: " + request.getEmail());
+            throw new ConflictException("Email is already registered: " + request.getEmail());
         }
         if (request.getStudentId() != null && !request.getStudentId().isBlank() &&
                 userRepository.existsByStudentId(request.getStudentId())) {
-            throw new IllegalArgumentException("Student ID is already registered: " + request.getStudentId());
+            throw new ConflictException("Student ID is already registered: " + request.getStudentId());
         }
 
-        Role role = request.getRole() != null ? request.getRole() : Role.STUDENT;
+        // Security: public registration can only create STUDENT accounts
+        Role role = Role.STUDENT;
 
         User user = new User(
                 request.getUsername(),
@@ -66,10 +70,10 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid username or password"));
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid username or password"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("Invalid username or password");
+            throw new InvalidCredentialsException("Invalid username or password");
         }
 
         String token = jwtUtils.generateToken(user);
@@ -105,15 +109,15 @@ public class AuthService {
 
     public AuthResponse refreshToken(String authHeader) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            throw new IllegalArgumentException("Bearer token is required");
+            throw new InvalidCredentialsException("Bearer token is required");
         }
         String token = authHeader.substring(7);
         if (!jwtUtils.validateToken(token)) {
-            throw new IllegalArgumentException("Token is invalid or expired");
+            throw new InvalidCredentialsException("Token is invalid or expired");
         }
         String username = jwtUtils.getUsernameFromToken(token);
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
         return new AuthResponse(jwtUtils.generateToken(user), user.getId(), user.getUsername(),
                 user.getEmail(), user.getFullName(), user.getStudentId(), user.getRole(),
                 jwtUtils.getExpirationMs());
@@ -121,6 +125,6 @@ public class AuthService {
 
     public User getUserProfile(String username) {
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
     }
 }

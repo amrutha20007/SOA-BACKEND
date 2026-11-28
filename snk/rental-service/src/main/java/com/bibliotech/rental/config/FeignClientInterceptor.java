@@ -10,8 +10,19 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @Component
 public class FeignClientInterceptor implements RequestInterceptor {
 
+    private final String internalApiKey;
+
+    public FeignClientInterceptor(
+            @org.springframework.beans.factory.annotation.Value("${bibliotech.internal.api-key}") String internalApiKey) {
+        this.internalApiKey = internalApiKey;
+    }
+
+
     @Override
     public void apply(RequestTemplate template) {
+        // Proves to Book and Fine services that the call comes from inside the platform
+        template.header("X-Internal-Key", internalApiKey);
+
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         if (attributes != null) {
             HttpServletRequest request = attributes.getRequest();

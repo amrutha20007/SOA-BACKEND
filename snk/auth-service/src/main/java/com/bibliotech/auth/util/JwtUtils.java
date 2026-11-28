@@ -23,7 +23,7 @@ public class JwtUtils {
     private final long jwtExpirationMs;
 
     public JwtUtils(
-            @Value("${bibliotech.jwt.secret:BibliotechSecretKeyForJwtAuthenticationVeryLongSecureKey2026!}") String secret,
+            @Value("${bibliotech.jwt.secret}") String secret,
             @Value("${bibliotech.jwt.expiration-ms:86400000}") long jwtExpirationMs) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.jwtExpirationMs = jwtExpirationMs;

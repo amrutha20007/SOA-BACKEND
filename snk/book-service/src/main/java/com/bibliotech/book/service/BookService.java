@@ -39,14 +39,14 @@ public class BookService {
 
     public BookResponse getBookById(Long id) {
         Book book = bookRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Book not found with ID: " + id));
+                .orElseThrow(() -> new com.bibliotech.book.exception.ResourceNotFoundException("Book not found with ID: " + id));
         return BookResponse.fromEntity(book);
     }
 
     @Transactional
     public BookResponse createBook(BookRequest request) {
         if (bookRepository.existsByIsbn(request.getIsbn())) {
-            throw new IllegalArgumentException("Book with ISBN " + request.getIsbn() + " already exists");
+            throw new com.bibliotech.book.exception.ConflictException("Book with ISBN " + request.getIsbn() + " already exists");
         }
 
         Book book = new Book(
@@ -66,11 +66,11 @@ public class BookService {
     @Transactional
     public BookResponse updateBook(Long id, BookRequest request) {
         Book book = bookRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Book not found with ID: " + id));
+                .orElseThrow(() -> new com.bibliotech.book.exception.ResourceNotFoundException("Book not found with ID: " + id));
 
         // If ISBN changed, check uniqueness
         if (!book.getIsbn().equals(request.getIsbn()) && bookRepository.existsByIsbn(request.getIsbn())) {
-            throw new IllegalArgumentException("Book with ISBN " + request.getIsbn() + " already exists");
+            throw new com.bibliotech.book.exception.ConflictException("Book with ISBN " + request.getIsbn() + " already exists");
         }
 
         int borrowed = book.getTotalCopies() - book.getAvailableCopies();
@@ -93,7 +93,7 @@ public class BookService {
     @Transactional
     public void deleteBook(Long id) {
         Book book = bookRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Book not found with ID: " + id));
+                .orElseThrow(() -> new com.bibliotech.book.exception.ResourceNotFoundException("Book not found with ID: " + id));
         
         int borrowed = book.getTotalCopies() - book.getAvailableCopies();
         if (borrowed > 0) {
@@ -105,7 +105,7 @@ public class BookService {
 
     public AvailabilityResponse checkAvailability(Long id) {
         Book book = bookRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Book not found with ID: " + id));
+                .orElseThrow(() -> new com.bibliotech.book.exception.ResourceNotFoundException("Book not found with ID: " + id));
         return new AvailabilityResponse(
                 book.getId(),
                 book.getTitle(),
@@ -118,7 +118,7 @@ public class BookService {
     @Transactional
     public AvailabilityResponse decrementCopies(Long id) {
         Book book = bookRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Book not found with ID: " + id));
+                .orElseThrow(() -> new com.bibliotech.book.exception.ResourceNotFoundException("Book not found with ID: " + id));
 
         if (book.getAvailableCopies() <= 0) {
             throw new IllegalStateException("Book '" + book.getTitle() + "' is currently out of stock (0 available copies)");
@@ -139,7 +139,7 @@ public class BookService {
     @Transactional
     public AvailabilityResponse incrementCopies(Long id) {
         Book book = bookRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Book not found with ID: " + id));
+                .orElseThrow(() -> new com.bibliotech.book.exception.ResourceNotFoundException("Book not found with ID: " + id));
 
         if (book.getAvailableCopies() < book.getTotalCopies()) {
             book.setAvailableCopies(book.getAvailableCopies() + 1);

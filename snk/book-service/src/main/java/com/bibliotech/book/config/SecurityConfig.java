@@ -24,16 +24,19 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, InternalApiGuard internalApiGuard) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .cors(AbstractHttpConfigurer::disable)
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(SecurityErrorHandlers.unauthorized())
+                .accessDeniedHandler(SecurityErrorHandlers.forbidden()))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/h2-console/**", "/actuator/**").permitAll()
                 // Internal endpoints for inter-service calls (decrement/increment)
-                .requestMatchers(HttpMethod.POST, "/api/books/*/decrement").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/books/*/increment").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/books/*/decrement").access(internalApiGuard.internalOnly())
+                .requestMatchers(HttpMethod.POST, "/api/books/*/increment").access(internalApiGuard.internalOnly())
                 // Availability check can be accessed by anyone
                 .requestMatchers(HttpMethod.GET, "/api/books/*/availability").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/books/**").permitAll()

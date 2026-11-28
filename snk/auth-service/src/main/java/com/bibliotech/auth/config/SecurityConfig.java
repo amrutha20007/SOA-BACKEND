@@ -32,6 +32,9 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .cors(AbstractHttpConfigurer::disable)
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(SecurityErrorHandlers.unauthorized())
+                .accessDeniedHandler(SecurityErrorHandlers.forbidden()))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/validate").permitAll()

@@ -1,0 +1,1513 @@
+{
+ "info": {
+  "name": "BIBLIOTECH – REVIEW 2",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "01 Login and JWT generation",
+   "item": [
+    {
+     "name": "1.1 Login as Student",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/login",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{studentUser}}\",\"password\":\"{{studentPassword}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "",
+         "const j = pm.response.json();",
+         "pm.test('JWT returned', () => pm.expect(j.token.split('.')).to.have.lengthOf(3));",
+         "pm.environment.set('studentToken', j.token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.2 Login as Librarian",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/login",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{librarianUser}}\",\"password\":\"{{librarianPassword}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "",
+         "const j = pm.response.json();",
+         "pm.test('JWT returned', () => pm.expect(j.token.split('.')).to.have.lengthOf(3));",
+         "pm.environment.set('librarianToken', j.token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.3 Login as Admin",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/login",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{adminUser}}\",\"password\":\"{{adminPassword}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "",
+         "const j = pm.response.json();",
+         "pm.test('JWT returned', () => pm.expect(j.token.split('.')).to.have.lengthOf(3));",
+         "pm.environment.set('adminToken', j.token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.4 Wrong password (401)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/login",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{studentUser}}\",\"password\":\"wrong\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.5 Blank login (400)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/login",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "02 Valid token",
+   "item": [
+    {
+     "name": "2.1 Validate token",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/validate?token={{studentToken}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2.2 Protected endpoint with valid token",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/my-rentals",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "03 Invalid or missing token",
+   "item": [
+    {
+     "name": "3.1 Invalid token (401)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/my-rentals",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "abc.def.ghi",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+         "pm.test('Says token is invalid', () => pm.expect(pm.response.text().toLowerCase()).to.include('invalid'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "3.2 Missing token (401)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/my-rentals",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "04 Expired token",
+   "item": [
+    {
+     "name": "4.1 Expired token (401)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/my-rentals",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{expiredToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b64 = s => CryptoJS.enc.Base64.stringify(s).replace(/=/g,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+         "const enc = o => b64(CryptoJS.enc.Utf8.parse(JSON.stringify(o)));",
+         "const data = enc({alg:'HS512'}) + '.' + enc({sub:'2400030661', role:'STUDENT', exp: Math.floor(Date.now()/1000) - 60});",
+         "pm.environment.set('expiredToken', data + '.' + b64(CryptoJS.HmacSHA512(data, pm.environment.get('jwtSecret'))));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+         "pm.test('Says token has expired', () => pm.expect(pm.response.text()).to.include('expired'));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "05 Role authorization",
+   "item": [
+    {
+     "name": "5.1 Student cannot see all rentals (403)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "5.2 Librarian can see all rentals",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "5.3 Student cannot create a book (403)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"Not allowed\",\"author\":\"Team\",\"isbn\":\"{{demoIsbn}}-X\",\"category\":\"Demo\",\"totalCopies\":3,\"branch\":\"Main\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.environment.set('demoIsbn', 'R2-' + Date.now());"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "5.4 Admin can see all fines",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/fines",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{adminToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "06 Book CRUD",
+   "item": [
+    {
+     "name": "6.1 Create book (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"Review 2 Demo Book\",\"author\":\"Team\",\"isbn\":\"{{demoIsbn}}\",\"category\":\"Demo\",\"totalCopies\":3,\"branch\":\"Main\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.environment.set('demoIsbn', 'R2-' + Date.now());"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "pm.environment.set('bookId', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "6.2 Read book",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "6.3 Update book",
+     "request": {
+      "method": "PUT",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"Review 2 Demo Book (updated)\",\"author\":\"Team\",\"isbn\":\"{{demoIsbn}}\",\"category\":\"Demo\",\"totalCopies\":3,\"branch\":\"Main\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "pm.test('Title updated', () => pm.expect(pm.response.json().title).to.include('updated'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "6.4 Duplicate ISBN (409)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"Copy\",\"author\":\"Team\",\"isbn\":\"{{demoIsbn}}\",\"category\":\"Demo\",\"totalCopies\":3,\"branch\":\"Main\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "6.5 Invalid input (400)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "6.6 Create temporary book",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"Temporary\",\"author\":\"Team\",\"isbn\":\"{{demoIsbn}}-T\",\"category\":\"Demo\",\"totalCopies\":3,\"branch\":\"Main\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "pm.environment.set('tempBookId', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "6.7 Delete temporary book (204)",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{tempBookId}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "6.8 Deleted book not found (404)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{tempBookId}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "07 Borrow",
+   "item": [
+    {
+     "name": "7.1 Availability before borrow",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}/availability",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "pm.environment.set('copiesBefore', pm.response.json().availableCopies);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "7.2 Student borrows book (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/borrow",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{bookId}}, \"loanDays\": 7}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "pm.environment.set('rentalId', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "08 Verify stock reduction",
+   "item": [
+    {
+     "name": "8.1 Stock reduced by 1",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}/availability",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "",
+         "const a = pm.response.json().availableCopies;",
+         "pm.test('After borrow: ' + a + ' copies', () => pm.expect(a).to.eql(Number(pm.environment.get('copiesBefore')) - 1));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "09 Duplicate borrow prevention",
+   "item": [
+    {
+     "name": "9.1 Borrow same book again (409)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/borrow",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{bookId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.2 Borrow missing book (404)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/borrow",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": 999999}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.3 Make loan 5 days overdue (staff demo helper)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/{{rentalId}}/simulate-overdue?days=5",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.4 Overdue report lists this loan",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/overdue",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "pm.test('Loan is in overdue report', () => pm.expect(pm.response.json().map(r => r.id)).to.include(Number(pm.environment.get('rentalId'))));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "10 Return book",
+   "item": [
+    {
+     "name": "10.1 Return book (fine is created)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/{{rentalId}}/return",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "",
+         "const j = pm.response.json();",
+         "pm.environment.set('fineId', j.fineId);",
+         "pm.test('Fine is 50 (5 days x 10)', () => pm.expect(Number(j.fineAmount)).to.eql(50));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.2 Return again (409)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/{{rentalId}}/return",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.3 Overdue report no longer lists it",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/overdue",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "pm.test('Returned loan removed', () => pm.expect(pm.response.json().map(r => r.id)).to.not.include(Number(pm.environment.get('rentalId'))));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "11 Verify stock restoration",
+   "item": [
+    {
+     "name": "11.1 Stock restored",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}/availability",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "",
+         "const a = pm.response.json().availableCopies;",
+         "pm.test('After return: ' + a + ' copies', () => pm.expect(a).to.eql(Number(pm.environment.get('copiesBefore'))));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "12 Fine calculation and payment",
+   "item": [
+    {
+     "name": "12.1 Student views own fines",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/fines/my-fines",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "",
+         "const f = pm.response.json().find(x => x.id === Number(pm.environment.get('fineId')));",
+         "pm.test('New fine listed with amount 50', () => pm.expect(Number(f.amount !== undefined ? f.amount : f.fineAmount)).to.eql(50));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "12.2 Pay fine",
+     "request": {
+      "method": "PUT",
+      "header": [],
+      "url": "{{baseUrl}}/api/fines/{{fineId}}/pay",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "pm.test('Status PAID', () => pm.expect(pm.response.json().status).to.eql('PAID'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "12.3 Pay again (409)",
+     "request": {
+      "method": "PUT",
+      "header": [],
+      "url": "{{baseUrl}}/api/fines/{{fineId}}/pay",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "13 Load balancing",
+   "item": [
+    {
+     "name": "13.1 Ten requests are shared by two Book Services",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "",
+         "const url = pm.environment.get('baseUrl') + '/api/books';",
+         "const count = {};",
+         "const send = n => {",
+         "  if (n === 0) {",
+         "    console.log('Requests per Book Service port:', JSON.stringify(count));",
+         "    pm.test('Both instances answered: ' + JSON.stringify(count), () => pm.expect(Object.keys(count)).to.have.members(['8082','8085']));",
+         "    return;",
+         "  }",
+         "  pm.sendRequest(url, (err, res) => {",
+         "    const port = res.headers.get('X-Instance-Port');",
+         "    count[port] = (count[port] || 0) + 1;",
+         "    send(n - 1);",
+         "  });",
+         "};",
+         "send(10);"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "14 Security items fixed after Review 1",
+   "item": [
+    {
+     "name": "14.1 Gateway blocks internal stock API (403)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}/decrement",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{adminToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "14.2 Direct call without internal key (403)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "http://localhost:8082/api/books/{{bookId}}/decrement",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "14.3 Guessed internal key (403)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-Internal-Key",
+        "value": "guess"
+       }
+      ],
+      "url": "http://localhost:8082/api/books/{{bookId}}/decrement",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "14.4 Gateway blocks fine calculation (403)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/fines/calculate",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{adminToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "14.5 Student cannot simulate overdue (403)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/{{rentalId}}/simulate-overdue?days=5",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "14.6 Student cannot view another profile (403)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/profile?username=admin",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "14.7 Wrong id type (400)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/abc",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "14.8 Clean up demo book (204)",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

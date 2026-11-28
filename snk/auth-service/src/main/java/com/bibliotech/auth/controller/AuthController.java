@@ -58,7 +58,14 @@ public class AuthController {
     }
 
     @GetMapping("/profile")
-    public ResponseEntity<User> getProfile(@RequestParam("username") String username) {
+    public ResponseEntity<User> getProfile(@RequestParam("username") String username,
+                                           org.springframework.security.core.Authentication authentication) {
+        // A student may view only their own profile; staff may view any profile
+        boolean staff = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_LIBRARIAN"));
+        if (!staff && !authentication.getName().equals(username)) {
+            throw new com.bibliotech.auth.exception.ForbiddenOperationException("You can only view your own profile");
+        }
         return ResponseEntity.ok(authService.getUserProfile(username));
     }
 }

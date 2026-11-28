@@ -2,21 +2,25 @@ server:
   port: 8082
 
 spring:
+  config:
+    import: optional:file:./secrets.properties,optional:file:../secrets.properties
   application:
     name: book-service
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/bibliotech_books?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${SPRING_DATASOURCE_USERNAME:root}
-    password: ${SPRING_DATASOURCE_PASSWORD:Sravs@1910}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD}}
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: false
 
 bibliotech:
+  internal:
+    api-key: ${INTERNAL_API_KEY}
   jwt:
-    secret: BibliotechSecretKeyForJwtAuthenticationVeryLongSecureKey2026!
+    secret: ${JWT_SECRET}
 
 eureka:
   client:
@@ -26,6 +30,7 @@ eureka:
     register-with-eureka: true
   instance:
     prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
 
 management:
   endpoints:

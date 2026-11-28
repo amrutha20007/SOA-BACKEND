@@ -27,8 +27,11 @@ public class RentalController {
     public ResponseEntity<RentalResponse> borrowBook(
             @Valid @RequestBody BorrowRequest request,
             @AuthenticationPrincipal String username,
-            @RequestHeader(value = "X-Student-Id", required = false) String studentIdHeader) {
-        RentalResponse response = rentalService.borrowBook(request, username, studentIdHeader);
+            @RequestHeader(value = "X-Student-Id", required = false) String studentIdHeader,
+            @org.springframework.web.bind.annotation.RequestAttribute(value = "studentId", required = false) String tokenStudentId) {
+        // The student ID inside the verified token wins over any header
+        RentalResponse response = rentalService.borrowBook(request, username,
+                tokenStudentId != null ? tokenStudentId : studentIdHeader);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -65,6 +68,7 @@ public class RentalController {
     }
 
     @PostMapping("/{id}/simulate-overdue")
+    @PreAuthorize("hasAnyRole('LIBRARIAN', 'ADMIN')")
     public ResponseEntity<RentalResponse> simulateOverdue(
             @PathVariable("id") Long id,
             @RequestParam(value = "days", defaultValue = "5") int days,

@@ -24,15 +24,18 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, InternalApiGuard internalApiGuard) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .cors(AbstractHttpConfigurer::disable)
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(SecurityErrorHandlers.unauthorized())
+                .accessDeniedHandler(SecurityErrorHandlers.forbidden()))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/h2-console/**", "/actuator/**").permitAll()
                 // Calculation endpoint can be called by rental-service
-                .requestMatchers(HttpMethod.POST, "/api/fines/calculate").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/fines/calculate").access(internalApiGuard.internalOnly())
                 .requestMatchers("/api/fines/**").authenticated()
                 .anyRequest().authenticated()
             )

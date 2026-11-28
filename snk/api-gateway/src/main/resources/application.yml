@@ -2,14 +2,13 @@ server:
   port: 8080
 
 spring:
+  config:
+    import: optional:file:./secrets.properties,optional:file:../secrets.properties
   application:
     name: api-gateway
   cloud:
     gateway:
-      discovery:
-        locator:
-          enabled: true
-          lower-case-service-id: true
+      # Only the explicit routes below are exposed
       routes:
         - id: auth-service
           uri: lb://auth-service
@@ -33,7 +32,7 @@ spring:
 
 bibliotech:
   jwt:
-    secret: BibliotechSecretKeyForJwtAuthenticationVeryLongSecureKey2026!
+    secret: ${JWT_SECRET}
 
 eureka:
   client:
@@ -43,6 +42,7 @@ eureka:
     register-with-eureka: true
   instance:
     prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
 
 management:
   endpoints:

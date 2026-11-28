@@ -6,6 +6,10 @@ import com.bibliotech.rental.dto.*;
 import com.bibliotech.rental.entity.Rental;
 import com.bibliotech.rental.entity.RentalStatus;
 import com.bibliotech.rental.exception.DuplicateBorrowException;
+import com.bibliotech.rental.exception.ForbiddenOperationException;
+import com.bibliotech.rental.exception.ResourceNotFoundException;
+import com.bibliotech.rental.exception.ServiceUnavailableException;
+import feign.FeignException;
 import com.bibliotech.rental.repository.RentalRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -74,8 +78,11 @@ public class RentalService {
         AvailabilityResponse availability;
         try {
             availability = bookClient.checkAvailability(request.getBookId());
+        } catch (FeignException.NotFound e) {
+            throw new ResourceNotFoundException("Book not found with ID: " + request.getBookId());
         } catch (Exception e) {
-            throw new IllegalStateException("Failed to check book availability from book-service: " + e.getMessage(), e);
+            logger.error("book-service unavailable while checking availability: {}", e.getMessage());
+            throw new ServiceUnavailableException("Book service is unavailable. Please try again shortly.");
         }
 
         if (availability == null || !availability.isAvailable() || availability.getAvailableCopies() <= 0) {
@@ -87,13 +94,17 @@ public class RentalService {
         try {
             bookClient.decrementCopies(request.getBookId());
             logger.info("Successfully decremented inventory for book ID: {}", request.getBookId());
+        } catch (FeignException.Conflict e) {
+            throw new IllegalStateException("No copy of this book is available right now.");
         } catch (Exception e) {
-            throw new IllegalStateException("Failed to reserve book copy from book-service: " + e.getMessage(), e);
+            logger.error("book-service unavailable while reserving a copy: {}", e.getMessage());
+            throw new ServiceUnavailableException("Book service is unavailable. The book was not borrowed.");
         }
 
         // 4. CREATE RENTAL RECORD
+        // A borrower may ask for a shorter loan, never a longer one than the library allows
         int loanDays = (request.getLoanDays() != null && request.getLoanDays() > 0)
-                ? request.getLoanDays() : defaultLoanDays;
+                ? Math.min(request.getLoanDays(), defaultLoanDays) : defaultLoanDays;
 
         LocalDate issueDate = LocalDate.now();
         LocalDate dueDate = issueDate.plusDays(loanDays);
@@ -107,7 +118,14 @@ public class RentalService {
                 dueDate
         );
 
-        Rental saved = rentalRepository.save(rental);
+        Rental saved;
+        try {
+            saved = rentalRepository.save(rental);
+        } catch (RuntimeException e) {
+            // Give the reserved copy back if the loan could not be stored
+            bookClient.incrementCopies(request.getBookId());
+            throw e;
+        }
         logger.info("Created rental loan #{} for student {} (book: '{}', due: {})",
                 saved.getId(), effectiveUsername, saved.getBookTitle(), saved.getDueDate());
 
@@ -122,10 +140,10 @@ public class RentalService {
     @Transactional
     public RentalResponse returnBook(Long rentalId, String currentUsername, boolean staff) {
         Rental rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("Rental record not found with ID: " + rentalId));
+                .orElseThrow(() -> new ResourceNotFoundException("Rental record not found with ID: " + rentalId));
 
         if (!staff && (currentUsername == null || !currentUsername.equals(rental.getStudentUsername()))) {
-            throw new IllegalStateException("You can only return your own rental records");
+            throw new ForbiddenOperationException("You can only return your own rental records");
         }
 
         if (rental.getStatus() == RentalStatus.RETURNED) {
@@ -133,59 +151,49 @@ public class RentalService {
         }
 
         LocalDate returnDate = LocalDate.now();
-        rental.setReturnDate(returnDate);
-        rental.setStatus(RentalStatus.RETURNED);
+        boolean late = returnDate.isAfter(rental.getDueDate());
+        FineResponse fine = null;
+        String note = "Returned on time. No overdue penalty.";
 
-        // 1. INCREMENT BOOK COPIES via BookClient
+        // 1. CHECK FOR OVERDUE & CALCULATE FINE via FineClient
+        //    (done first; the Fine service keeps one fine per rental, so a retry is safe)
+        if (late) {
+            long overdueDays = ChronoUnit.DAYS.between(rental.getDueDate(), returnDate);
+            logger.warn("Rental #{} is returned {} days overdue! Triggering fine calculation...", rentalId, overdueDays);
+            try {
+                fine = fineClient.calculateFine(new CalculateFineRequest(
+                        rental.getId(), rental.getStudentId(), rental.getStudentUsername(), (int) overdueDays));
+            } catch (Exception e) {
+                logger.error("Failed to record fine via fine-service: {}", e.getMessage());
+                throw new ServiceUnavailableException("Fine service is unavailable. The return was not recorded; please retry.");
+            }
+            note = "Returned " + overdueDays + " days late. Fine incurred: ₹" + fine.getAmount();
+        }
+
+        // 2. INCREMENT BOOK COPIES via BookClient
         try {
             bookClient.incrementCopies(rental.getBookId());
             logger.info("Incremented inventory for book ID: {} following return", rental.getBookId());
         } catch (Exception e) {
             logger.error("Failed to increment book copies on return: {}", e.getMessage());
-            // Proceed to not block student return record, but log warning
+            throw new ServiceUnavailableException("Book service is unavailable. The return was not recorded; please retry.");
         }
 
-        // 2. CHECK FOR OVERDUE & CALCULATE FINE via FineClient
-        RentalResponse response = RentalResponse.fromEntity(rental);
-
-        if (returnDate.isAfter(rental.getDueDate())) {
-            long overdueDays = ChronoUnit.DAYS.between(rental.getDueDate(), returnDate);
-            logger.warn("Rental #{} is returned {} days overdue! Triggering fine calculation...", rentalId, overdueDays);
-
-            try {
-                CalculateFineRequest fineReq = new CalculateFineRequest(
-                        rental.getId(),
-                        rental.getStudentId(),
-                        rental.getStudentUsername(),
-                        (int) overdueDays
-                );
-                FineResponse fineResp = fineClient.calculateFine(fineReq);
-
-                rental.setFineId(fineResp.getId());
-                rental.setNote("Returned " + overdueDays + " days late. Fine incurred: ₹" + fineResp.getAmount());
-
-                response.setFineId(fineResp.getId());
-                response.setFineAmount(fineResp.getAmount());
-                response.setFineStatus(fineResp.getStatus());
-                response.setNote(rental.getNote());
-                response.setOverdue(true);
-
-                logger.info("Automated fine #{} recorded: ₹{}", fineResp.getId(), fineResp.getAmount());
-            } catch (Exception e) {
-                logger.error("Failed to record fine via fine-service: {}", e.getMessage());
-                rental.setNote("Returned " + overdueDays + " days late. Note: Fine recording service encountered an issue.");
-            }
-        } else {
-            rental.setNote("Returned on time. No overdue penalty.");
-            response.setNote(rental.getNote());
-            response.setOverdue(false);
+        rental.setReturnDate(returnDate);
+        rental.setStatus(RentalStatus.RETURNED);
+        rental.setNote(note);
+        if (fine != null) {
+            rental.setFineId(fine.getId());
         }
-
         Rental saved = rentalRepository.save(rental);
-        response.setId(saved.getId());
-        response.setReturnDate(saved.getReturnDate());
-        response.setStatus(saved.getStatus());
 
+        RentalResponse response = RentalResponse.fromEntity(saved);
+        response.setOverdue(late);
+        if (fine != null) {
+            response.setFineId(fine.getId());
+            response.setFineAmount(fine.getAmount());
+            response.setFineStatus(fine.getStatus());
+        }
         return response;
     }
 
@@ -226,11 +234,14 @@ public class RentalService {
 
     @Transactional
     public RentalResponse simulateOverdue(Long rentalId, int daysPastDue, String currentUsername, boolean staff) {
+        if (daysPastDue < 1 || daysPastDue > 365) {
+            throw new IllegalArgumentException("days must be between 1 and 365");
+        }
         Rental rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("Rental record not found with ID: " + rentalId));
+                .orElseThrow(() -> new ResourceNotFoundException("Rental record not found with ID: " + rentalId));
 
         if (!staff && (currentUsername == null || !currentUsername.equals(rental.getStudentUsername()))) {
-            throw new IllegalStateException("You can only simulate overdue status for your own rental records");
+            throw new ForbiddenOperationException("You can only simulate overdue status for your own rental records");
         }
 
         if (rental.getStatus() == RentalStatus.RETURNED) {
@@ -251,7 +262,7 @@ public class RentalService {
     private RentalResponse enrichWithFineDetails(Rental rental) {
         RentalResponse response = RentalResponse.fromEntity(rental);
         // Check dynamic overdue state
-        if (rental.getStatus() == RentalStatus.ISSUED && LocalDate.now().isAfter(rental.getDueDate())) {
+        if (rental.getStatus() != RentalStatus.RETURNED && LocalDate.now().isAfter(rental.getDueDate())) {
             response.setOverdue(true);
         }
         return response;

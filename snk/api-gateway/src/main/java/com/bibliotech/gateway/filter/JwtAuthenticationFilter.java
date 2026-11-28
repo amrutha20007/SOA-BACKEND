@@ -31,6 +31,9 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
     private final SecretKey key;
 
+    private static final java.util.regex.Pattern INTERNAL_ENDPOINTS = java.util.regex.Pattern.compile(
+            "/api/(books/[^/]+/(decrement|increment)|fines/calculate)/?");
+
     // Endpoints that bypass authentication
     private static final List<String> OPEN_ENDPOINTS = List.of(
             "/api/auth/login",
@@ -40,7 +43,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     );
 
     public JwtAuthenticationFilter(
-            @Value("${bibliotech.jwt.secret:BibliotechSecretKeyForJwtAuthenticationVeryLongSecureKey2026!}") String secret) {
+            @Value("${bibliotech.jwt.secret}") String secret) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -48,6 +51,21 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
+
+        // Callers from outside may never send identity or internal headers themselves
+        request = request.mutate().headers(h -> {
+            h.remove("X-Internal-Key");
+            h.remove("X-User-Name");
+            h.remove("X-User-Role");
+            h.remove("X-User-Id");
+            h.remove("X-Student-Id");
+        }).build();
+        exchange = exchange.mutate().request(request).build();
+
+        // Service-to-service endpoints are not available through the gateway
+        if (INTERNAL_ENDPOINTS.matcher(path).matches()) {
+            return onError(exchange, "This endpoint is for internal service use only", HttpStatus.FORBIDDEN);
+        }
 
         // 1. Allow open endpoints
         if (isOpenEndpoint(path, request.getMethod())) {
@@ -85,9 +103,12 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
             return chain.filter(exchange.mutate().request(requestBuilder.build()).build());
 
+        } catch (io.jsonwebtoken.ExpiredJwtException e) {
+            logger.warn("Expired JWT token for path {}", path);
+            return onError(exchange, "Token has expired", HttpStatus.UNAUTHORIZED);
         } catch (Exception e) {
             logger.warn("JWT token verification failed: {}", e.getMessage());
-            return onError(exchange, "Invalid or expired JWT token: " + e.getMessage(), HttpStatus.UNAUTHORIZED);
+            return onError(exchange, "Token is invalid", HttpStatus.UNAUTHORIZED);
         }
     }
 

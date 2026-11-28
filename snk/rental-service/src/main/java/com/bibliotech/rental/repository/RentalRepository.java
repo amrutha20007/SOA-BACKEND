@@ -33,6 +33,7 @@ public interface RentalRepository extends JpaRepository<Rental, Long> {
             @Param("bookId") Long bookId,
             @Param("statuses") Collection<RentalStatus> statuses);
 
-    @Query("SELECT r FROM Rental r WHERE r.status = 'ISSUED' AND r.dueDate < :today")
+    // Every loan that is not yet returned and is past its due date (ISSUED or OVERDUE)
+    @Query("SELECT r FROM Rental r WHERE r.status <> com.bibliotech.rental.entity.RentalStatus.RETURNED AND r.dueDate < :today")
     List<Rental> findOverdueRentals(@Param("today") LocalDate today);
 }
