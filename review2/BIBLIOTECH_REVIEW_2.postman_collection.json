@@ -324,7 +324,7 @@
         "exec": [
          "const b64 = s => CryptoJS.enc.Base64.stringify(s).replace(/=/g,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
          "const enc = o => b64(CryptoJS.enc.Utf8.parse(JSON.stringify(o)));",
-         "const data = enc({alg:'HS512'}) + '.' + enc({sub:'2400030661', role:'STUDENT', exp: Math.floor(Date.now()/1000) - 60});",
+         "const data = enc({alg:'HS512'}) + '.' + enc({sub:'2400030841', role:'STUDENT', exp: Math.floor(Date.now()/1000) - 60});",
          "pm.environment.set('expiredToken', data + '.' + b64(CryptoJS.HmacSHA512(data, pm.environment.get('jwtSecret'))));"
         ]
        }

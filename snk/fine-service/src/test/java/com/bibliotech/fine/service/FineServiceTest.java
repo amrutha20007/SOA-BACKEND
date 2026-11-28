@@ -34,7 +34,7 @@ class FineServiceTest {
 
     @Test
     void testCalculateAndRecordFine_NewFine_Success() {
-        CalculateFineRequest request = new CalculateFineRequest(100L, "2400030661", "sravanthi", 4);
+        CalculateFineRequest request = new CalculateFineRequest(100L, "2400030841", "amrutha", 4);
 
         when(fineRepository.findByRentalId(100L)).thenReturn(Optional.empty());
         when(fineRepository.save(any(Fine.class))).thenAnswer(invocation -> {
@@ -47,7 +47,7 @@ class FineServiceTest {
 
         assertNotNull(response);
         assertEquals(100L, response.getRentalId());
-        assertEquals("2400030661", response.getStudentId());
+        assertEquals("2400030841", response.getStudentId());
         assertEquals(4, response.getOverdueDays());
         // 4 days * 10.00 = 40.00
         assertEquals(new BigDecimal("40.0"), response.getAmount());
@@ -58,7 +58,7 @@ class FineServiceTest {
 
     @Test
     void testPayFine_Success() {
-        Fine fine = new Fine(100L, "2400030661", "sravanthi", 3, BigDecimal.valueOf(10.00), BigDecimal.valueOf(30.00));
+        Fine fine = new Fine(100L, "2400030841", "amrutha", 3, BigDecimal.valueOf(10.00), BigDecimal.valueOf(30.00));
         fine.setId(5L);
         fine.setStatus(FineStatus.UNPAID);
 
@@ -74,7 +74,7 @@ class FineServiceTest {
 
     @Test
     void testPayFine_AlreadyPaid_ThrowsException() {
-        Fine fine = new Fine(100L, "2400030661", "sravanthi", 3, BigDecimal.valueOf(10.00), BigDecimal.valueOf(30.00));
+        Fine fine = new Fine(100L, "2400030841", "amrutha", 3, BigDecimal.valueOf(10.00), BigDecimal.valueOf(30.00));
         fine.setId(5L);
         fine.setStatus(FineStatus.PAID);
 

@@ -86,7 +86,7 @@ Write-Host "  * Rental Service:      http://localhost:8083" -ForegroundColor Whi
 Write-Host "  * Fine Service:        http://localhost:8084" -ForegroundColor White
 Write-Host "------------------------------------------------------------------" -ForegroundColor Cyan
 Write-Host "  DEMO TEST ACCOUNTS:                                             " -ForegroundColor White
-Write-Host "  - Student 1: 2400030661 / pass123 (Musuluri Sravanthi - Lead)  " -ForegroundColor Gray
+Write-Host "  - Student 1: 2400030841 / pass123 (Amrutha DCS)  " -ForegroundColor Gray
 Write-Host "  - Student 2: 2400033191 / pass123 (Malisetty Naga Sai Nikitha) " -ForegroundColor Gray
 Write-Host "  - Student 3: 2400033157 / pass123 (Karri Venkata Lakshmi Khyati)" -ForegroundColor Gray
 Write-Host "  - Librarian: librarian  / lib123                                " -ForegroundColor Gray

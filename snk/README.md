@@ -9,7 +9,7 @@
 
 | Member Name | Student ID | Email | Primary Responsibilities |
 |:---|:---|:---|:---|
-| **Musuluri Sravanthi** *(Lead)* | `2400030661` | 2400030661@kluniversity.in | Multi-Module Architecture, Eureka Service Discovery, Spring Cloud API Gateway, JWT Security Pipeline |
+| **Amrutha DCS** | `2400030841` | 2400030841@kluniversity.in | — |
 | **Malisetty Naga Sai Nikitha** | `2400033191` | 2400033191@kluniversity.in | Book Service Catalog Management, Inventory Counter Logic, OpenFeign Inter-Service Restocking |
 | **Karri Venkata Lakshmi Khyati** | `2400033157` | 2400033157@kluniversity.in | Rental Service Circulation Rules, Duplicate Borrow Prevention, Fine Service Automated Penalty Math |
 
@@ -74,7 +74,7 @@
 
 | Role | Username | Password | Full Name / Identity | Features Accessible |
 |:---|:---|:---|:---|:---|
-| **STUDENT (Lead)** | `2400030661` | `pass123` | Musuluri Sravanthi | Catalog, Borrow Book, My Loans, Return Book, Pay Fines |
+| **STUDENT** | `2400030841` | `pass123` | Amrutha DCS | Catalog, Borrow Book, My Loans, Return Book, Pay Fines |
 | **STUDENT** | `2400033191` | `pass123` | Malisetty Naga Sai Nikitha | Catalog, Borrow Book, My Loans, Return Book, Pay Fines |
 | **STUDENT** | `2400033157` | `pass123` | Karri Venkata Lakshmi Khyati | Catalog, Borrow Book, My Loans, Return Book, Pay Fines |
 | **LIBRARIAN** | `librarian` | `lib123` | Chief Librarian | Add Books, Master Circulation Records, Overdue Books Audit |
@@ -245,8 +245,8 @@ Follow this quick walkthrough to demonstrate all required features:
 2. **Open Web Frontend**:
    - Open `frontend/index.html`. Notice the live green indicators for Gateway (:8080) and Eureka (:8761).
 
-3. **Login as Student (Musuluri Sravanthi)**:
-   - Click **Quick Demo Login** -> Select **Musuluri Sravanthi (2400030661)**.
+3. **Login as Student (Amrutha DCS)**:
+   - Click **Quick Demo Login** -> Select **Amrutha DCS (2400030841)**.
 
 4. **Borrow a Book**:
    - Find *"Building Microservices"* in the catalog.

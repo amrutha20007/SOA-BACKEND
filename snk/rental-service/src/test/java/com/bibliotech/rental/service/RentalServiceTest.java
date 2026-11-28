@@ -42,17 +42,17 @@ class RentalServiceTest {
 
     @Test
     void testPreventDuplicateBorrowing_ThrowsDuplicateBorrowException() {
-        BorrowRequest request = new BorrowRequest(10L, "2400030661", "sravanthi");
+        BorrowRequest request = new BorrowRequest(10L, "2400030841", "amrutha");
 
-        Rental activeRental = new Rental("2400030661", "sravanthi", 10L, "Building Microservices",
+        Rental activeRental = new Rental("2400030841", "amrutha", 10L, "Building Microservices",
                 LocalDate.now().minusDays(2), LocalDate.now().plusDays(12));
         activeRental.setId(1L);
 
-        when(rentalRepository.findActiveRentalByUsernameAndBookId(eq("sravanthi"), eq(10L), any()))
+        when(rentalRepository.findActiveRentalByUsernameAndBookId(eq("amrutha"), eq(10L), any()))
                 .thenReturn(Optional.of(activeRental));
 
         assertThrows(DuplicateBorrowException.class, () ->
-                rentalService.borrowBook(request, "sravanthi", "2400030661"));
+                rentalService.borrowBook(request, "amrutha", "2400030841"));
 
         verify(bookClient, never()).decrementCopies(anyLong());
         verify(rentalRepository, never()).save(any(Rental.class));
@@ -60,9 +60,9 @@ class RentalServiceTest {
 
     @Test
     void testBorrowBook_Success_DecrementsBookAndSavesRental() {
-        BorrowRequest request = new BorrowRequest(10L, "2400030661", "sravanthi");
+        BorrowRequest request = new BorrowRequest(10L, "2400030841", "amrutha");
 
-        when(rentalRepository.findActiveRentalByUsernameAndBookId(eq("sravanthi"), eq(10L), any()))
+        when(rentalRepository.findActiveRentalByUsernameAndBookId(eq("amrutha"), eq(10L), any()))
                 .thenReturn(Optional.empty());
 
         AvailabilityResponse availability = new AvailabilityResponse(10L, "Building Microservices", 3, 5, true);
@@ -75,11 +75,11 @@ class RentalServiceTest {
             return r;
         });
 
-        RentalResponse response = rentalService.borrowBook(request, "sravanthi", "2400030661");
+        RentalResponse response = rentalService.borrowBook(request, "amrutha", "2400030841");
 
         assertNotNull(response);
         assertEquals(50L, response.getId());
-        assertEquals("sravanthi", response.getStudentUsername());
+        assertEquals("amrutha", response.getStudentUsername());
         assertEquals(10L, response.getBookId());
         assertEquals("Building Microservices", response.getBookTitle());
         assertEquals(RentalStatus.ISSUED, response.getStatus());
@@ -91,7 +91,7 @@ class RentalServiceTest {
 
     @Test
     void testReturnBook_OnTime_IncrementsCopiesAndNoFine() {
-        Rental rental = new Rental("2400030661", "sravanthi", 10L, "Building Microservices",
+        Rental rental = new Rental("2400030841", "amrutha", 10L, "Building Microservices",
                 LocalDate.now().minusDays(5), LocalDate.now().plusDays(9));
         rental.setId(75L);
 
@@ -113,7 +113,7 @@ class RentalServiceTest {
     @Test
     void testReturnBook_Overdue_CalculatesFine() {
         // Due 4 days ago
-        Rental rental = new Rental("2400030661", "sravanthi", 10L, "Building Microservices",
+        Rental rental = new Rental("2400030841", "amrutha", 10L, "Building Microservices",
                 LocalDate.now().minusDays(18), LocalDate.now().minusDays(4));
         rental.setId(88L);
 
@@ -123,8 +123,8 @@ class RentalServiceTest {
         FineResponse fineResponse = new FineResponse();
         fineResponse.setId(12L);
         fineResponse.setRentalId(88L);
-        fineResponse.setStudentId("2400030661");
-        fineResponse.setStudentUsername("sravanthi");
+        fineResponse.setStudentId("2400030841");
+        fineResponse.setStudentUsername("amrutha");
         fineResponse.setOverdueDays(4);
         fineResponse.setDailyRate(BigDecimal.valueOf(10.00));
         fineResponse.setAmount(BigDecimal.valueOf(40.00));

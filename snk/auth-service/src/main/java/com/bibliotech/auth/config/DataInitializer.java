@@ -47,13 +47,13 @@ public class DataInitializer implements CommandLineRunner {
                     Role.LIBRARIAN
             ));
 
-            // 3. Team Lead: Musuluri Sravanthi
+            // 3. Student: Amrutha DCS
             userRepository.save(new User(
-                    "2400030661",
+                    "2400030841",
                     passwordEncoder.encode("pass123"),
-                    "Musuluri Sravanthi",
-                    "2400030661@kluniversity.in",
-                    "2400030661",
+                    "Amrutha DCS",
+                    "2400030841@kluniversity.in",
+                    "2400030841",
                     Role.STUDENT
             ));
 
