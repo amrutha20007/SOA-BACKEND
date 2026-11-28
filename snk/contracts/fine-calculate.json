@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/fines/calculate",
+    "body": { "rentalId": 501, "studentId": "S1", "studentUsername": "asha", "overdueDays": 4 }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "id": 1, "rentalId": 501, "studentId": "S1", "studentUsername": "asha", "overdueDays": 4,
+      "dailyRate": 10.00, "amount": 40.00, "status": "UNPAID", "createdAt": "2026-01-01T10:00:00", "paidAt": null
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "request": { "method": "GET", "path": "/api/books/1/availability" },
+  "response": {
+    "status": 200,
+    "body": { "bookId": 1, "title": "Building Microservices", "availableCopies": 5, "totalCopies": 5, "available": true }
+  }
+}
