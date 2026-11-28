@@ -10,8 +10,8 @@
 | Member Name | Student ID |
 |:---|:---|
 | **D.C.S. Amrutha** | `2400030841` |
-| **A. Pranathi** | — |
-| **A. Priyanka** | — |
+| **A. Pranathi** | `2400031619` |
+| **A. Priyanka** | `2400032520` |
 
 ---
 
