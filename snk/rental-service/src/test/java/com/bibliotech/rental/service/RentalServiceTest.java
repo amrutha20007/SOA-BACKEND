@@ -37,7 +37,7 @@ class RentalServiceTest {
 
     @BeforeEach
     void setUp() {
-        rentalService = new RentalService(rentalRepository, bookClient, fineClient, 14);
+        rentalService = new RentalService(rentalRepository, bookClient, fineClient, mock(ReservationService.class), 14);
     }
 
     @Test

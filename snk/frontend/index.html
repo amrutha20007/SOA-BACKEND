@@ -103,6 +103,9 @@
         <i class="fa-solid fa-arrows-rotate"></i> My Active Loans
         <span class="tab-badge" id="active-loans-count">0</span>
       </button>
+      <button class="nav-tab" data-tab="reservations-tab" onclick="switchTab('reservations-tab')">
+        <i class="fa-solid fa-clock"></i> Reservations
+      </button>
       <button class="nav-tab" data-tab="fines-tab" onclick="switchTab('fines-tab')">
         <i class="fa-solid fa-receipt"></i> Fines & Late Fees
         <span class="tab-badge warning" id="unpaid-fines-count">0</span>
@@ -250,6 +253,35 @@
     <!-- ================================================================= -->
     <!-- TAB 3: FINES & PENALTIES -->
     <!-- ================================================================= -->
+    <section id="reservations-tab" class="tab-pane">
+      <div class="section-header-banner glass-panel">
+        <div>
+          <h2>My Reservations & Waitlist</h2>
+          <p class="text-muted">Reserve books that are out of stock. When a copy is returned, the longest-waiting student gets it first.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="loadMyReservations()">
+          <i class="fa-solid fa-arrows-rotate"></i> Refresh
+        </button>
+      </div>
+      <div class="table-container glass-panel">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Book Title</th>
+              <th>Reserved On</th>
+              <th>Status</th>
+              <th>Queue Position</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="reservations-table-body">
+            <tr><td colspan="6" class="text-center text-muted">Sign in to see your reservations.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="fines-tab" class="tab-pane">
       <div class="section-header-banner glass-panel">
         <div>

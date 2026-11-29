@@ -198,6 +198,8 @@ function switchTab(tabId) {
   // Refresh tab-specific data on activation
   if (tabId === 'loans-tab' && currentUser) {
     loadMyRentals();
+  } else if (tabId === 'reservations-tab' && currentUser) {
+    loadMyReservations();
   } else if (tabId === 'fines-tab' && currentUser) {
     loadMyFines();
   } else if (tabId === 'admin-tab' && currentUser) {
@@ -278,11 +280,14 @@ function renderCatalogGrid(books) {
           </div>
 
           <div class="book-card-actions">
-            <button class="btn btn-primary btn-sm btn-block" 
-                    ${!isAvailable ? 'disabled' : ''} 
+            ${isAvailable ? `
+            <button class="btn btn-primary btn-sm btn-block"
                     onclick="handleBorrowBook(${book.id}, '${escapeHtml(book.title)}')">
-              <i class="fa-solid fa-hand-holding-hand"></i> ${isAvailable ? 'Borrow Book' : 'Out of Stock'}
-            </button>
+              <i class="fa-solid fa-hand-holding-hand"></i> Borrow Book
+            </button>` : `
+            <button class="btn btn-outline btn-sm btn-block" onclick="handleReserveBook(${book.id})">
+              <i class="fa-solid fa-clock"></i> Reserve / Join Waitlist
+            </button>`}
           </div>
         </div>
       </div>
@@ -349,6 +354,72 @@ async function handleBorrowBook(bookId, bookTitle) {
       showToast(`Borrow failed: ${err.message}`, 'error');
     }
   }
+}
+
+// ===================================================================
+// RESERVATIONS & WAITLIST
+// ===================================================================
+
+async function handleReserveBook(bookId) {
+  if (!currentUser) {
+    showToast('Please sign in as a student to reserve books.', 'warning');
+    openLoginModal();
+    return;
+  }
+
+  try {
+    const r = await Api.reservations.reserve(bookId);
+    showToast(`Reservation #${r.id} created. Your waitlist position is ${r.queuePosition}.`, 'success');
+    await loadMyReservations();
+  } catch (err) {
+    showToast(`Reservation failed: ${err.message}`, 'error');
+  }
+}
+
+async function loadMyReservations() {
+  if (!currentUser) return;
+
+  const body = document.getElementById('reservations-table-body');
+  try {
+    const list = await Api.reservations.getMine() || [];
+    if (list.length === 0) {
+      body.innerHTML = '<tr><td colspan="6" class="text-center text-muted">You have no reservations.</td></tr>';
+      return;
+    }
+    body.innerHTML = list.map(r => {
+      const open = r.status === 'WAITING' || r.status === 'READY';
+      const action = [
+        r.status === 'READY' ? `<button class="btn btn-primary btn-sm" onclick="handleBorrowReserved(${r.bookId})">Borrow now</button>` : '',
+        open ? `<button class="btn btn-outline btn-sm" onclick="handleCancelReservation(${r.id})">Cancel</button>` : ''
+      ].join(' ');
+      return `
+        <tr>
+          <td>#${r.id}</td>
+          <td>${escapeHtml(r.bookTitle)}</td>
+          <td>${(r.createdAt || '').slice(0, 10)}</td>
+          <td><span class="badge ${r.status === 'READY' ? 'badge-info' : ''}">${r.status}</span></td>
+          <td>${r.queuePosition || '-'}</td>
+          <td>${action || '-'}</td>
+        </tr>`;
+    }).join('');
+  } catch (err) {
+    body.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+
+async function handleCancelReservation(reservationId) {
+  try {
+    await Api.reservations.cancel(reservationId);
+    showToast(`Reservation #${reservationId} cancelled.`, 'success');
+    await loadMyReservations();
+  } catch (err) {
+    showToast(`Cancel failed: ${err.message}`, 'error');
+  }
+}
+
+async function handleBorrowReserved(bookId) {
+  await handleBorrowBook(bookId, 'your reserved book');
+  await loadMyReservations();
 }
 
 async function loadMyRentals() {

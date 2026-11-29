@@ -5,6 +5,7 @@ import com.bibliotech.rental.client.FineClient;
 import com.bibliotech.rental.dto.*;
 import com.bibliotech.rental.entity.Rental;
 import com.bibliotech.rental.entity.RentalStatus;
+import com.bibliotech.rental.entity.Reservation;
 import com.bibliotech.rental.exception.DuplicateBorrowException;
 import com.bibliotech.rental.exception.ForbiddenOperationException;
 import com.bibliotech.rental.exception.ResourceNotFoundException;
@@ -32,16 +33,19 @@ public class RentalService {
     private final RentalRepository rentalRepository;
     private final BookClient bookClient;
     private final FineClient fineClient;
+    private final ReservationService reservationService;
     private final int defaultLoanDays;
 
     public RentalService(
             RentalRepository rentalRepository,
             BookClient bookClient,
             FineClient fineClient,
+            ReservationService reservationService,
             @Value("${bibliotech.rental.default-loan-days:14}") int defaultLoanDays) {
         this.rentalRepository = rentalRepository;
         this.bookClient = bookClient;
         this.fineClient = fineClient;
+        this.reservationService = reservationService;
         this.defaultLoanDays = defaultLoanDays;
     }
 
@@ -90,6 +94,9 @@ public class RentalService {
             throw new IllegalStateException("Book '" + title + "' currently has 0 available copies in inventory.");
         }
 
+        // A copy held for a waitlisted student cannot be taken by someone else
+        reservationService.checkMayBorrow(effectiveUsername, request.getBookId(), availability.getAvailableCopies());
+
         // 3. DECREMENT BOOK COPIES via BookClient
         try {
             bookClient.decrementCopies(request.getBookId());
@@ -126,6 +133,7 @@ public class RentalService {
             bookClient.incrementCopies(request.getBookId());
             throw e;
         }
+        reservationService.markFulfilled(effectiveUsername, request.getBookId());
         logger.info("Created rental loan #{} for student {} (book: '{}', due: {})",
                 saved.getId(), effectiveUsername, saved.getBookTitle(), saved.getDueDate());
 
@@ -171,12 +179,22 @@ public class RentalService {
         }
 
         // 2. INCREMENT BOOK COPIES via BookClient
+        AvailabilityResponse stockAfterReturn;
         try {
-            bookClient.incrementCopies(rental.getBookId());
+            stockAfterReturn = bookClient.incrementCopies(rental.getBookId());
             logger.info("Incremented inventory for book ID: {} following return", rental.getBookId());
         } catch (Exception e) {
             logger.error("Failed to increment book copies on return: {}", e.getMessage());
             throw new ServiceUnavailableException("Book service is unavailable. The return was not recorded; please retry.");
+        }
+
+        // 3. GIVE THE RETURNED COPY TO THE NEXT STUDENT ON THE WAITLIST
+        if (stockAfterReturn != null && stockAfterReturn.getAvailableCopies() != null) {
+            List<Reservation> ready = reservationService.assignFreeCopies(
+                    rental.getBookId(), stockAfterReturn.getAvailableCopies());
+            if (!ready.isEmpty()) {
+                note += " Copy held for waitlist reservation #" + ready.get(0).getId() + ".";
+            }
         }
 
         rental.setReturnDate(returnDate);

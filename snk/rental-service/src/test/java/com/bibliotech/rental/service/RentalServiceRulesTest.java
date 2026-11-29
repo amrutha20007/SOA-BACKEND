@@ -26,7 +26,7 @@ class RentalServiceRulesTest {
     private final RentalRepository repository = mock(RentalRepository.class);
     private final BookClient books = mock(BookClient.class);
     private final FineClient fines = mock(FineClient.class);
-    private final RentalService service = new RentalService(repository, books, fines, 14);
+    private final RentalService service = new RentalService(repository, books, fines, mock(ReservationService.class), 14);
 
     private Rental loan(LocalDate due) {
         Rental rental = new Rental("S1", "asha", 10L, "Book", due.minusDays(14), due);

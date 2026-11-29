@@ -77,131 +77,76 @@
 | **STUDENT** | `2400030841` | `pass123` | D.C.S. Amrutha | Catalog, Borrow Book, My Loans, Return Book, Pay Fines |
 | **LIBRARIAN** | `librarian` | `lib123` | Chief Librarian | Add Books, Master Circulation Records, Overdue Books Audit |
 | **ADMIN** | `admin` | `admin123` | Platform Administrator | Add Books, Delete Books, Master Fines Ledger, Full Privileges |
+| **STUDENT** | `student` | `student123` | Demo Student | Used by the Postman collection |
 
 > **Note**: The frontend dashboard also includes a **"Quick Demo Login"** dropdown menu to switch between any of these accounts in 1 click!
 
 ---
 
+## 🔖 Smart Book Reservation and Waitlist
+
+- A student can reserve a book only when no copy is free. The queue is first come, first served.
+- When a copy is returned, the longest-waiting student's reservation becomes `READY` and the copy is held for them.
+- Others cannot borrow a held copy. Borrowing it marks the reservation `FULFILLED`.
+- Cancelling a `READY` reservation passes the copy to the next student. Duplicate reservations are rejected.
+
+Statuses: `WAITING` → `READY` → `FULFILLED`, or `CANCELLED`. The feature lives in `rental-service` (table `bibliotech_rentals.reservations`).
+
+| Method | Path | Who | Result |
+|:---|:---|:---|:---|
+| `POST` | `/api/reservations` `{"bookId":1}` | Student | 201; 409 if available, duplicate or already borrowed; 400; 404 |
+| `GET` | `/api/reservations/my` | Logged in | Own reservations with queue position |
+| `GET` | `/api/reservations/{id}` | Owner or staff | One reservation; 403; 404 |
+| `GET` | `/api/reservations/book/{bookId}` | Librarian, Admin | Waiting list of a book |
+| `DELETE` | `/api/reservations/{id}` | Owner or staff | Cancel; 409 if already closed |
+
+Known limits: a held copy does not expire, and concurrent updates are not locked across multiple rental-service instances.
+
+---
+
 ## 🚀 How to Run the Platform
 
-### Prerequisites
-- **Java 21** (JDK 21 LTS)
-- **Maven 3.8+**
-- A modern web browser (Chrome, Edge, Firefox)
+### Secrets (needed once)
+Copy `secrets.properties.example` to `secrets.properties` and fill in your own values. It is ignored by Git.
 
----
+### Local run (Spring Tool Suite)
+Requires Java 21 and MySQL on port 3306. Import the Maven projects, then start `eureka-server`, `auth-service`, `book-service` (twice, the second with `-Dserver.port=8085`), `fine-service`, `rental-service`, `api-gateway`. Open `frontend/index.html`. API: `http://localhost:8080`.
 
-### Option 1: One-Click Launch via PowerShell (Recommended for Windows)
-
-From the project root directory (`c:\Users\srava\Desktop\snk`):
-
-```powershell
-.\run-all.ps1
-```
-
-This script will automatically:
-1. Verify and package the Maven modules.
-2. Launch `eureka-server` (:8761) and wait for initialization.
-3. Launch `auth-service` (:8081), `book-service` (:8082), and `fine-service` (:8084).
-4. Launch `rental-service` (:8083) with OpenFeign bindings.
-5. Launch `api-gateway` (:8080).
-6. Automatically open `frontend/index.html` in your default browser.
-
-To stop all services cleanly at any time:
-```powershell
-.\stop-all.ps1
-```
-
----
-
-### Option 2: Running in VS Code
-
-1. Open the `snk` folder in VS Code (`File` -> `Open Folder...`).
-2. Install the **Extension Pack for Java** and **Spring Boot Extension Pack**.
-3. In the **Spring Boot Dashboard** panel on the left sidebar, start the services in the following order:
-   1. `eureka-server`
-   2. `auth-service`
-   3. `book-service`
-   4. `fine-service`
-   5. `rental-service`
-   6. `api-gateway`
-4. Right-click `frontend/index.html` and select **Open with Live Server** (or open it directly in your browser).
-
----
-
-### Option 3: Running in Spring Tool Suite (STS) / Eclipse
-
-1. Select `File` -> `Import...` -> `Existing Maven Projects`.
-2. Browse to `c:\Users\srava\Desktop\snk` and import all modules.
-3. In the **Boot Dashboard**:
-   - Start `eureka-server` (wait for port `8761`).
-   - Start `auth-service`, `book-service`, `fine-service`.
-   - Start `rental-service`.
-   - Start `api-gateway`.
-4. Open `frontend/index.html` in a web browser.
-
----
-
-### Option 4: Running via Maven CLI in Separate Terminals
-
-If starting manually via command line, execute each command in its respective module directory:
+### Docker
+Requires Docker Desktop only (Maven runs inside the image build). On Windows double-click `deploy\1_RUN_DOCKER.bat`, or run:
 
 ```bash
-# Terminal 1: Eureka Server (Port 8761)
-cd eureka-server
-mvn spring-boot:run
-
-# Terminal 2: Auth Service (Port 8081)
-cd auth-service
-mvn spring-boot:run
-
-# Terminal 3: Book Service (Port 8082)
-cd book-service
-mvn spring-boot:run
-
-# Terminal 4: Fine Service (Port 8084)
-cd fine-service
-mvn spring-boot:run
-
-# Terminal 5: Rental Service (Port 8083)
-cd rental-service
-mvn spring-boot:run
-
-# Terminal 6: API Gateway (Port 8080)
-cd api-gateway
-mvn spring-boot:run
+docker compose --env-file secrets.properties up -d --build
 ```
 
----
+| Address | Use |
+|:---|:---|
+| http://localhost:9000 | Web page (nginx, forwards `/api` to the gateway) |
+| http://localhost:9080 | API Gateway |
+| http://localhost:9761 | Eureka dashboard |
 
-### Option 5: Containerized Deployment via Docker Compose
+MySQL data is kept in the volume `bibliotech-mysql-data`. Containers have health checks and run on the private network `bibliotech-net`.
+
+### Terraform (Azure)
+`terraform/` describes a resource group, virtual network, subnet, network security group, public IP, network interface and one Linux VM that runs the same Compose file. Only ports 80 and 8080 are opened, and only to `allowed_cidr`.
 
 ```bash
-mvn clean package -DskipTests
-docker-compose up -d --build
+cd terraform
+terraform init
+terraform validate
+terraform plan -var "allowed_cidr=YOUR.PUBLIC.IP/32"
 ```
 
-Docker Compose starts MySQL on port `3306`, creates the four service databases, and
-uses the `bibliotech` user with password `bibliotech`. For local Maven runs, create
-the same databases and credentials before starting the services. Hibernate creates
-the tables and the auth/book seed runners create initial users and books.
+`terraform apply` creates paid resources. State files and `*.tfvars` are ignored by Git.
+
+**Cloud deployment status:** not deployed. There is no public URL yet.
 
 ---
 
-## 🧪 Automated Unit & Integration Tests
+## 🧪 Testing
 
-All core business requirements are thoroughly tested with **JUnit 5** and **Mockito**:
-
-- **Duplicate Borrow Guard**: Verifies that active loans trigger a `DuplicateBorrowException` (HTTP 409).
-- **Inventory Synchronization**: Verifies OpenFeign decrementing when borrowing and incrementing when returning.
-- **Automated Fine Math**: Verifies that late returns compute overdue days $\times$ daily rate (₹10/day) and trigger `FineClient`.
-- **Payment Lifecycle**: Verifies transition from `UNPAID` to `PAID`.
-
-To run all test suites across the multi-module project:
-
-```powershell
-mvn clean test
-```
+- JUnit 5, AssertJ, Mockito and Spring Boot Test: unit, integration (H2) and JSON contract tests. Run `mvn test` in the project folder.
+- Postman: import `postman/BIBLIOTECH_FINAL_REVIEW.postman_collection.json` and run folders in order.
 
 ---
 
@@ -212,7 +157,7 @@ All requests route through `http://localhost:8080`:
 | Service | HTTP Method | Route / Path | Role Required | Description |
 |:---|:---|:---|:---|:---|
 | **Auth** | `POST` | `/api/auth/login` | *Public* | Authenticates credentials and issues Bearer JWT |
-| **Auth** | `POST` | `/api/auth/register` | *Public* | Registers new student or librarian account |
+| **Auth** | `POST` | `/api/auth/register` | *Public* | Registers a new student account |
 | **Auth** | `GET` | `/api/auth/validate` | *Public* | Validates active JWT token |
 | **Auth** | `POST` | `/api/auth/refresh` | Authenticated | Issues a new JWT from a valid Bearer token |
 | **Books** | `GET` | `/api/books` | *Public* | List books with search, category, and branch filters |

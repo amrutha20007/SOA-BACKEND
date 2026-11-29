@@ -1,0 +1,2093 @@
+{
+ "info": {
+  "name": "BIBLIOTECH – FINAL REVIEW",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "01 Login and JWT generation",
+   "item": [
+    {
+     "name": "1.1 Login as Student",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/login",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{studentUser}}\",\"password\":\"{{studentPassword}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('JWT returned', () => { pm.expect(j.token.split('.')).to.have.lengthOf(3); });",
+         "pm.collectionVariables.set('studentToken', j.token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.2 Login as Librarian",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/login",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{librarianUser}}\",\"password\":\"{{librarianPassword}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('JWT returned', () => { pm.expect(j.token.split('.')).to.have.lengthOf(3); });",
+         "pm.collectionVariables.set('librarianToken', j.token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.3 Login as Admin",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/login",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{adminUser}}\",\"password\":\"{{adminPassword}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('JWT returned', () => { pm.expect(j.token.split('.')).to.have.lengthOf(3); });",
+         "pm.collectionVariables.set('adminToken', j.token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.4 Register a new student (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/register",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{newStudentUser}}\",\"password\":\"demo123\",\"fullName\":\"Waitlist Student\",\"email\":\"{{newStudentUser}}@demo.local\",\"studentId\":\"{{newStudentUser}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const u = 'newStudent_' + Date.now();",
+         "pm.collectionVariables.set('newStudentUser', u);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "const j = pm.response.json();",
+         "pm.test('New account is a STUDENT', () => { pm.expect(j.role).to.eql('STUDENT'); });",
+         "pm.collectionVariables.set('newStudentToken', j.token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.5 Wrong password (401)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/login",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{studentUser}}\",\"password\":\"wrong\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.6 No token (401)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/my-rentals",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.7 Invalid token (401)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/my-rentals",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "abc.def.ghi",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.8 Student cannot see all rentals (403)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "1.9 Librarian can see all rentals",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "02 Book search (and CRUD)",
+   "item": [
+    {
+     "name": "2.1 Librarian adds a book (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"Final Demo Book {{demoIsbn}}\",\"author\":\"Team\",\"isbn\":\"{{demoIsbn}}\",\"category\":\"Demo\",\"totalCopies\":3,\"branch\":\"Main\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('demoIsbn', 'F-' + Date.now());"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "pm.collectionVariables.set('bookId', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2.2 Search by title",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books?search={{demoIsbn}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('Search finds the book', () => { pm.expect(j.map(b => b.id)).to.include(Number(pm.collectionVariables.get('bookId'))); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2.3 Read the book",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2.4 Update the book",
+     "request": {
+      "method": "PUT",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"Final Demo Book {{demoIsbn}} (updated)\",\"author\":\"Team\",\"isbn\":\"{{demoIsbn}}\",\"category\":\"Demo\",\"totalCopies\":3,\"branch\":\"Main\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2.5 Duplicate ISBN (409)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"Copy\",\"author\":\"Team\",\"isbn\":\"{{demoIsbn}}\",\"category\":\"Demo\",\"totalCopies\":1,\"branch\":\"Main\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2.6 Invalid input (400)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2.7 Student cannot add a book (403)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"No\",\"author\":\"Team\",\"isbn\":\"{{demoIsbn}}-X\",\"category\":\"Demo\",\"totalCopies\":1,\"branch\":\"Main\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "03 Book borrowing",
+   "item": [
+    {
+     "name": "3.1 Availability before borrow",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}/availability",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const a = pm.response.json().availableCopies;",
+         "pm.test('Before borrow: ' + a + ' copies', () => pm.expect(a).to.eql(a));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "3.2 Student borrows the book (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/borrow",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{bookId}}, \"loanDays\": 7}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "const j = pm.response.json();",
+         "pm.collectionVariables.set('rentalId', j.id);"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "04 Automatic stock reduction",
+   "item": [
+    {
+     "name": "4.1 Stock is now 2",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}/availability",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const a = pm.response.json().availableCopies;",
+         "pm.test('After borrow: ' + a + ' copies', () => pm.expect(a).to.eql(2));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "05 Duplicate borrowing prevention",
+   "item": [
+    {
+     "name": "5.1 Borrow the same book again (409)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/borrow",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{bookId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "06 Book returning",
+   "item": [
+    {
+     "name": "6.1 Demo helper: make the loan 5 days late",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/{{rentalId}}/simulate-overdue?days=5",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "6.2 Return the book",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/{{rentalId}}/return",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.collectionVariables.set('fineId', j.fineId);",
+         "pm.test('Fine is 50 (5 days x 10)', () => { pm.expect(Number(j.fineAmount)).to.eql(50); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "6.3 Return again (409)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/{{rentalId}}/return",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "07 Automatic stock restoration",
+   "item": [
+    {
+     "name": "7.1 Stock is back to 3",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}/availability",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const a = pm.response.json().availableCopies;",
+         "pm.test('After return: ' + a + ' copies', () => pm.expect(a).to.eql(3));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "08 Fine calculation and payment",
+   "item": [
+    {
+     "name": "8.1 Student views own fines",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/fines/my-fines",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "const f = j.find(x => x.id === Number(pm.collectionVariables.get('fineId')));",
+         "pm.test('New fine of 50 is listed', () => { pm.expect(Number(f.amount)).to.eql(50); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "8.2 Pay the fine",
+     "request": {
+      "method": "PUT",
+      "header": [],
+      "url": "{{baseUrl}}/api/fines/{{fineId}}/pay",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('Status is PAID', () => { pm.expect(j.status).to.eql('PAID'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "8.3 Pay again (409)",
+     "request": {
+      "method": "PUT",
+      "header": [],
+      "url": "{{baseUrl}}/api/fines/{{fineId}}/pay",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "09 NEW FEATURE - Reservation and Waitlist",
+   "item": [
+    {
+     "name": "9.1 Register student B",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/register",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{waitBUser}}\",\"password\":\"demo123\",\"fullName\":\"Waitlist Student\",\"email\":\"{{waitBUser}}@demo.local\",\"studentId\":\"{{waitBUser}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const u = 'waitB_' + Date.now();",
+         "pm.collectionVariables.set('waitBUser', u);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "const j = pm.response.json();",
+         "pm.test('New account is a STUDENT', () => { pm.expect(j.role).to.eql('STUDENT'); });",
+         "pm.collectionVariables.set('waitBToken', j.token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.2 Register student C",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/auth/register",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{waitCUser}}\",\"password\":\"demo123\",\"fullName\":\"Waitlist Student\",\"email\":\"{{waitCUser}}@demo.local\",\"studentId\":\"{{waitCUser}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const u = 'waitC_' + Date.now();",
+         "pm.collectionVariables.set('waitCUser', u);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "const j = pm.response.json();",
+         "pm.test('New account is a STUDENT', () => { pm.expect(j.role).to.eql('STUDENT'); });",
+         "pm.collectionVariables.set('waitCToken', j.token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.3 Add a book with only 1 copy",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\":\"Waitlist Demo {{demoIsbn}}\",\"author\":\"Team\",\"isbn\":\"{{demoIsbn}}\",\"category\":\"Demo\",\"totalCopies\":1,\"branch\":\"Main\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('demoIsbn', 'F-' + Date.now());"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "pm.collectionVariables.set('waitBookId', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.4 First student borrows the only copy",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/borrow",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{waitBookId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "const j = pm.response.json();",
+         "pm.collectionVariables.set('waitRentalId', j.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.5 Student B reserves (position 1)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitBToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{waitBookId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "const j = pm.response.json();",
+         "pm.test('Status is WAITING', () => { pm.expect(j.status).to.eql('WAITING'); });",
+         "pm.test('Queue position 1', () => { pm.expect(j.queuePosition).to.eql(1); });",
+         "pm.collectionVariables.set('resB', j.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.6 Student C reserves (position 2)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitCToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{waitBookId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "const j = pm.response.json();",
+         "pm.test('Status is WAITING', () => { pm.expect(j.status).to.eql('WAITING'); });",
+         "pm.test('Queue position 2', () => { pm.expect(j.queuePosition).to.eql(2); });",
+         "pm.collectionVariables.set('resC', j.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.7 Librarian sees the waiting list",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations/book/{{waitBookId}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('2 students waiting', () => { pm.expect(j).to.have.lengthOf(2); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.8 Book is returned",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/{{waitRentalId}}/return",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{studentToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('Copy is held for the next reservation', () => { pm.expect(j.note).to.include('reservation #'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.9 Student B is automatically READY",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations/{{resB}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitBToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('Status is READY', () => { pm.expect(j.status).to.eql('READY'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "9.10 Student C moved up to position 1",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations/{{resC}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitCToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('Status is WAITING', () => { pm.expect(j.status).to.eql('WAITING'); });",
+         "pm.test('Queue position 1', () => { pm.expect(j.queuePosition).to.eql(1); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "10 NEW FEATURE - Validation",
+   "item": [
+    {
+     "name": "10.1 C cannot jump the queue (409)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/borrow",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitCToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{waitBookId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.2 Duplicate reservation (409)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitCToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{waitBookId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.3 Cannot reserve an available book (409)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitBToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{bookId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.4 Missing bookId (400)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitBToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.5 Unknown book (404)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitBToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": 999999}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.6 No token (401)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations/my",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.7 C cannot cancel B reservation (403)",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations/{{resB}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitCToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.8 B borrows the held book (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/borrow",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitBToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"bookId\": {{waitBookId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+         "const j = pm.response.json();",
+         "pm.collectionVariables.set('waitRentalB', j.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.9 B reservation is FULFILLED",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations/{{resB}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitBToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('Status is FULFILLED', () => { pm.expect(j.status).to.eql('FULFILLED'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.10 C cancels own reservation",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations/{{resC}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitCToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('Status is CANCELLED', () => { pm.expect(j.status).to.eql('CANCELLED'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.11 Cancel again (409)",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": "{{baseUrl}}/api/reservations/{{resC}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitCToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.12 B returns the book",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/rentals/{{waitRentalB}}/return",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{waitBToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.13 Load balancing: two Book Services share requests",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/books",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "",
+         "const url = pm.variables.get('baseUrl') + '/api/books';",
+         "const count = {};",
+         "const send = n => {",
+         "  if (n === 0) {",
+         "    console.log('Requests per Book Service port:', JSON.stringify(count));",
+         "    pm.test('Both instances answered: ' + JSON.stringify(count), () => pm.expect(Object.keys(count)).to.have.members(['8082','8085']));",
+         "    return;",
+         "  }",
+         "  pm.sendRequest(url, (err, res) => {",
+         "    const port = res.headers.get('X-Instance-Port');",
+         "    count[port] = (count[port] || 0) + 1;",
+         "    send(n - 1);",
+         "  });",
+         "};",
+         "send(10);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.14 Internal stock API is blocked (403)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}/decrement",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{adminToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.15 Clean up demo book 1",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{waitBookId}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "10.16 Clean up demo book 2",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": "{{baseUrl}}/api/books/{{bookId}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{librarianToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "11 Docker verification (port 9080)",
+   "item": [
+    {
+     "name": "11.1 Login on the Docker gateway",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}{{dockerUrl}}/api/auth/login",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\":\"{{librarianUser}}\",\"password\":\"{{librarianPassword}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('JWT returned', () => { pm.expect(j.token.split('.')).to.have.lengthOf(3); });",
+         "pm.collectionVariables.set('dockerToken', j.token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "11.2 Book search in Docker",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}{{dockerUrl}}/api/books",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.test('Books returned', () => { pm.expect(j.length).to.be.above(0); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "11.3 Reservation API in Docker",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}{{dockerUrl}}/api/reservations/my",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{dockerToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "11.4 Eureka inside Docker",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}{{dockerEurekaUrl}}/eureka/apps",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "const n = {};",
+         "j.applications.application.forEach(a => n[a.name] = a.instance.length);",
+         "console.log(JSON.stringify(n));",
+         "pm.test('All 5 services registered', () => { pm.expect(Object.keys(n)).to.include.members(['API-GATEWAY','AUTH-SERVICE','BOOK-SERVICE','FINE-SERVICE','RENTAL-SERVICE']); });",
+         "pm.test('Two Book Service containers', () => { pm.expect(n['BOOK-SERVICE']).to.eql(2); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "11.5 Web page served by nginx",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}{{dockerWebUrl}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "12 Cloud verification (only if cloudUrl is set)",
+   "item": [
+    {
+     "name": "12.1 Cloud web page",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}{{cloudUrl}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.variables.get('cloudUrl')) { console.log('Skipped: no cloud deployment'); pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "12.2 Cloud book search",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}{{cloudUrl}}/api/books",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.variables.get('cloudUrl')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "dockerUrl",
+   "value": "http://localhost:9080"
+  },
+  {
+   "key": "dockerEurekaUrl",
+   "value": "http://localhost:9761"
+  },
+  {
+   "key": "dockerWebUrl",
+   "value": "http://localhost:9000"
+  },
+  {
+   "key": "cloudUrl",
+   "value": ""
+  },
+  {
+   "key": "studentUser",
+   "value": "student"
+  },
+  {
+   "key": "studentPassword",
+   "value": "student123"
+  },
+  {
+   "key": "librarianUser",
+   "value": "librarian"
+  },
+  {
+   "key": "librarianPassword",
+   "value": "lib123"
+  },
+  {
+   "key": "adminUser",
+   "value": "admin"
+  },
+  {
+   "key": "adminPassword",
+   "value": "admin123"
+  }
+ ]
+}

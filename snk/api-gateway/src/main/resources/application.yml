@@ -25,6 +25,12 @@ spring:
           predicates:
             - Path=/api/rentals/**
 
+        # Reservations and waitlist live inside rental-service
+        - id: reservation-service
+          uri: lb://rental-service
+          predicates:
+            - Path=/api/reservations/**
+
         - id: fine-service
           uri: lb://fine-service
           predicates:

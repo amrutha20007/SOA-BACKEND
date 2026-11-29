@@ -197,6 +197,28 @@ const Api = {
   },
 
   // ==========================================
+  // RESERVATION & WAITLIST ENDPOINTS (rental-service via Gateway)
+  // ==========================================
+  reservations: {
+    async reserve(bookId) {
+      return Api.request('/api/reservations', {
+        method: 'POST',
+        body: JSON.stringify({ bookId })
+      });
+    },
+
+    async getMine() {
+      return Api.request('/api/reservations/my');
+    },
+
+    async cancel(reservationId) {
+      return Api.request(`/api/reservations/${reservationId}`, {
+        method: 'DELETE'
+      });
+    }
+  },
+
+  // ==========================================
   // FINE SERVICE ENDPOINTS (:8084 via Gateway)
   // ==========================================
   fines: {

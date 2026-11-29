@@ -1,169 +1,185 @@
+# BIBLIOTECH - complete platform in Docker.
+# Start:  docker compose --env-file secrets.properties up -d --build
+# Host ports differ from the local (STS) run, so both can run at the same time:
+#   web page http://localhost:9000   gateway http://localhost:9080   Eureka http://localhost:9761
+name: bibliotech
+
+x-app-env: &app-env
+  JAVA_TOOL_OPTIONS: -Xmx256m
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in secrets.properties}
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY in secrets.properties}
+
+x-db-env: &db-env
+  JAVA_TOOL_OPTIONS: -Xmx256m
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+  JWT_SECRET: ${JWT_SECRET}
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+  DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in secrets.properties}
+  SPRING_DATASOURCE_USERNAME: bibliotech
+  SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+
 services:
   mysql:
     image: mysql:8.4
     container_name: bibliotech-mysql
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3307:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: bibliotech_auth
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_USER: bibliotech
       MYSQL_PASSWORD: ${DB_PASSWORD}
     volumes:
       - bibliotech-mysql-data:/var/lib/mysql
       - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ubibliotech", "-p${DB_PASSWORD}"]
+      # TCP check: succeeds only after the first-time setup has finished
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
     networks:
       - bibliotech-net
 
-  # -----------------------------------------------------------
-  # 1. Netflix Eureka Service Registry
-  # -----------------------------------------------------------
   eureka-server:
+    image: bibliotech/eureka-server:1.0
     build:
-      context: ./eureka-server
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: eureka-server/Dockerfile
     container_name: bibliotech-eureka
-    ports:
-      - "8761:8761"
     environment:
-      - SPRING_PROFILES_ACTIVE=docker
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    ports:
+      - "${EUREKA_PORT:-127.0.0.1:9761}:8761"
+    restart: unless-stopped
+    networks:
+      - bibliotech-net
+
+  auth-service:
+    image: bibliotech/auth-service:1.0
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
+    container_name: bibliotech-auth
+    environment:
+      <<: *db-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bibliotech_auth?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - bibliotech-net
+
+  book-service:
+    image: bibliotech/book-service:1.0
+    build:
+      context: .
+      dockerfile: book-service/Dockerfile
+    container_name: bibliotech-book
+    environment:
+      <<: *db-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bibliotech_books?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - bibliotech-net
+
+  book-service-2:
+    image: bibliotech/book-service:1.0
+    build:
+      context: .
+      dockerfile: book-service/Dockerfile
+    container_name: bibliotech-book-2
+    environment:
+      <<: *db-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bibliotech_books?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SERVER_PORT: 8085
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8761/actuator/health || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8085/actuator/health || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 5
-    networks:
-      - bibliotech-net
-
-  # -----------------------------------------------------------
-  # 2. Authentication & Authorization Service
-  # -----------------------------------------------------------
-  auth-service:
-    build:
-      context: ./auth-service
-      dockerfile: Dockerfile
-    container_name: bibliotech-auth
-    ports:
-      - "8081:8081"
-    environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/bibliotech_auth?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      - SPRING_DATASOURCE_USERNAME=bibliotech
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
-      - JWT_SECRET=${JWT_SECRET}
-      - INTERNAL_API_KEY=${INTERNAL_API_KEY}
+      retries: 12
+      start_period: 60s
     depends_on:
-      eureka-server:
-        condition: service_healthy
-      mysql:
-        condition: service_healthy
-    networks:
-      - bibliotech-net
-
-  # -----------------------------------------------------------
-  # 3. Book Inventory Service
-  # -----------------------------------------------------------
-  book-service:
-    build:
-      context: ./book-service
-      dockerfile: Dockerfile
-    container_name: bibliotech-book
-    ports:
-      - "8082:8082"
-    environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/bibliotech_books?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      - SPRING_DATASOURCE_USERNAME=bibliotech
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
-      - JWT_SECRET=${JWT_SECRET}
-      - INTERNAL_API_KEY=${INTERNAL_API_KEY}
-    depends_on:
-      eureka-server:
-        condition: service_healthy
-      mysql:
-        condition: service_healthy
-    networks:
-      - bibliotech-net
-
-  # -----------------------------------------------------------
-  # 4. Fine & Penalty Service
-  # -----------------------------------------------------------
-  fine-service:
-    build:
-      context: ./fine-service
-      dockerfile: Dockerfile
-    container_name: bibliotech-fine
-    ports:
-      - "8084:8084"
-    environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/bibliotech_fines?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      - SPRING_DATASOURCE_USERNAME=bibliotech
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
-      - JWT_SECRET=${JWT_SECRET}
-      - INTERNAL_API_KEY=${INTERNAL_API_KEY}
-    depends_on:
-      eureka-server:
-        condition: service_healthy
-      mysql:
-        condition: service_healthy
-    networks:
-      - bibliotech-net
-
-  # -----------------------------------------------------------
-  # 5. Rental & Circulation Service (Feign Client)
-  # -----------------------------------------------------------
-  rental-service:
-    build:
-      context: ./rental-service
-      dockerfile: Dockerfile
-    container_name: bibliotech-rental
-    ports:
-      - "8083:8083"
-    environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/bibliotech_rentals?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      - SPRING_DATASOURCE_USERNAME=bibliotech
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
-      - JWT_SECRET=${JWT_SECRET}
-      - INTERNAL_API_KEY=${INTERNAL_API_KEY}
-    depends_on:
-      eureka-server:
-        condition: service_healthy
-      mysql:
-        condition: service_healthy
       book-service:
-        condition: service_started
-      fine-service:
-        condition: service_started
+        condition: service_healthy
+    restart: unless-stopped
     networks:
       - bibliotech-net
 
-  # -----------------------------------------------------------
-  # 6. Spring Cloud API Gateway (Single Entry Point)
-  # -----------------------------------------------------------
-  api-gateway:
+  fine-service:
+    image: bibliotech/fine-service:1.0
     build:
-      context: ./api-gateway
-      dockerfile: Dockerfile
-    container_name: bibliotech-gateway
-    ports:
-      - "8080:8080"
+      context: .
+      dockerfile: fine-service/Dockerfile
+    container_name: bibliotech-fine
     environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      <<: *db-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bibliotech_fines?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     depends_on:
       eureka-server:
         condition: service_healthy
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - bibliotech-net
+
+  rental-service:
+    image: bibliotech/rental-service:1.0
+    build:
+      context: .
+      dockerfile: rental-service/Dockerfile
+    container_name: bibliotech-rental
+    environment:
+      <<: *db-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bibliotech_rentals?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - bibliotech-net
+
+  api-gateway:
+    image: bibliotech/api-gateway:1.0
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: bibliotech-gateway
+    environment:
+      <<: *app-env
+    ports:
+      - "${GATEWAY_PORT:-127.0.0.1:9080}:8080"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - bibliotech-net
+
+  frontend:
+    image: bibliotech/frontend:1.0
+    build:
+      context: ./frontend
+    container_name: bibliotech-frontend
+    ports:
+      - "${WEB_PORT:-127.0.0.1:9000}:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    restart: unless-stopped
     networks:
       - bibliotech-net
 
